@@ -6,7 +6,14 @@ WORKDIR /app
 ENV BUNDLE_PATH=/usr/local/bundle \
     BUNDLE_APP_CONFIG=/usr/local/bundle
 
-RUN apt-get update \
+RUN if grep -qs bullseye /etc/apt/sources.list; then \
+      printf '%s\n' \
+        'deb http://archive.debian.org/debian bullseye main' \
+        'deb http://archive.debian.org/debian bullseye-updates main' \
+        'deb http://archive.debian.org/debian-security bullseye-security main' \
+        > /etc/apt/sources.list; \
+    fi \
+  && apt-get update \
   && apt-get install --no-install-recommends -y build-essential git \
   && rm -rf /var/lib/apt/lists/*
 

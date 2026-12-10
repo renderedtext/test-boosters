@@ -74,7 +74,12 @@ docker-lint:
 
 docker-audit:
 	$(DOCKER) run --rm -t -v "$(PWD):/app" -w /app ruby:$(RUBY2_VERSION)-slim \
-		sh -c "apt-get update >/dev/null && apt-get install -y --no-install-recommends git >/dev/null \
+		sh -c "if grep -qs bullseye /etc/apt/sources.list; then \
+			printf '%s\\n' 'deb http://archive.debian.org/debian bullseye main' \
+			'deb http://archive.debian.org/debian bullseye-updates main' \
+			'deb http://archive.debian.org/debian-security bullseye-security main' \
+			> /etc/apt/sources.list; fi \
+		&& apt-get update >/dev/null && apt-get install -y --no-install-recommends git >/dev/null \
 		&& gem install bundler-audit --no-document \
 		&& bundle lock \
 		&& bundle-audit update \
